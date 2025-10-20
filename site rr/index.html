@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagnóstico PC & Compras Expressas</title>
+    <!-- Carrega Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Define a fonte Inter (padrão do Tailwind) */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0d1117; /* Fundo escuro */
+        }
+        .container-card {
+            background-color: #161b22; /* Card mais escuro que o fundo */
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+        }
+        .diagnosis-result {
+            transition: all 0.3s ease-in-out;
+            opacity: 0;
+            max-height: 0;
+            overflow: hidden;
+        }
+        .diagnosis-result.active {
+            opacity: 1;
+            max-height: 500px; /* Suficiente para mostrar o conteúdo */
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 sm:p-8">
+
+    <!-- Container Principal -->
+    <div id="app" class="max-w-6xl mx-auto">
+        <header class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-cyan-400">PC Doctor Express</h1>
+            <p class="text-gray-400 mt-2">Diagnóstico Instantâneo e Peças de Reposição</p>
+            <p id="user-info" class="text-xs text-gray-500 mt-2">Carregando informações do usuário...</p>
+        </header>
+
+        <!-- Seções Principais -->
+        <main class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            <!-- Coluna 1: Diagnóstico -->
+            <section class="lg:col-span-2 container-card p-6 rounded-xl border border-gray-700">
+                <h2 class="text-2xl font-semibold text-white mb-4 flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2 text-red-500" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+                    </svg>
+                    1. Diagnostique seu Problema
+                </h2>
+                
+                <div class="space-y-4">
+                    <label for="problem-select" class="block text-sm font-medium text-gray-300">Selecione o sintoma mais parecido:</label>
+                    <select id="problem-select" class="w-full bg-gray-800 text-white border border-gray-700 rounded-lg p-2 focus:ring-cyan-500 focus:border-cyan-500 transition duration-150">
+                        <option value="">-- Selecione um Problema --</option>
+                        <option value="sem-imagem">O computador liga, mas não aparece imagem no monitor</option>
+                        <option value="desliga-sozinho">O PC desliga sozinho após alguns minutos de uso</option>
+                        <option value="travamento">O sistema operacional trava ou aparece a Tela Azul (BSOD)</option>
+                        <option value="lentidao">O computador está extremamente lento, mesmo para tarefas simples</option>
+                        <option value="superaquecimento">O gabinete está muito quente e o cooler faz barulho alto</option>
+                    </select>
+                    
+                    <button onclick="diagnosePC()" class="w-full py-3 px-4 bg-cyan-600 hover:bg-cyan-700 text-white font-semibold rounded-lg shadow-lg transition duration-300 ease-in-out transform hover:scale-[1.01] focus:ring-4 focus:ring-cyan-500 focus:ring-opacity-50">
+                        Analisar Problema
+                    </button>
+                </div>
+
+                <!-- Resultado do Diagnóstico -->
+                <div id="diagnosis-result" class="diagnosis-result mt-6 p-4 border-l-4 border-cyan-500 bg-gray-800 rounded-r-lg">
+                    <h3 class="text-xl font-semibold text-cyan-400 mb-2">Resultado do Diagnóstico</h3>
+                    <div id="diagnosis-content" class="text-gray-300"></div>
+                </div>
+            </section>
+
+            <!-- Coluna 2: Carrinho de Compras -->
+            <section class="lg:col-span-1 container-card p-6 rounded-xl border border-gray-700 flex flex-col">
+                <h2 class="text-2xl font-semibold text-white mb-4 flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2 text-green-500" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4 12.354 4 13a1 1 0 001 1h10a1 1 0 001-1c0-.528-.256-1-.64-1.358l.893-.892 1.49-.99a1 1 0 00.364-.672V4.477a1 1 0 00-.737-.961L17.22 3H5.78l-.337-1.349A1 1 0 004 1H3zm13 9.477l-1.358 5.43a.997.997 0 00-.01.042L13.78 3H5.78l-.337-1.349A1 1 0 004 1H3zm13 9.477l-1.358 5.43a.997.997 0 00-.01.042L13.78 3H5.78l-.337-1.349A1 1 0 004 1H3zm-5 1a2 2 0 11-4 0 2 2 0 014 0zM13 15a1 1 0 100 2 1 1 0 000-2z" clip-rule="evenodd" />
+                    </svg>
+                    2. Seu Carrinho (<span id="cart-item-count">0</span>)
+                </h2>
+
+                <!-- Lista de Itens do Carrinho -->
+                <div id="cart-items" class="flex-grow space-y-4 max-h-96 overflow-y-auto pr-2">
+                    <!-- Itens do carrinho serão injetados aqui -->
+                    <p class="text-gray-500 text-center py-4">O carrinho está vazio.</p>
+                </div>
+                
+                <!-- Total do Carrinho -->
+                <div class="mt-4 pt-4 border-t border-gray-700">
+                    <div class="flex justify-between font-bold text-lg text-white">
+                        <span>Total:</span>
+                        <span id="cart-total">R$ 0,00</span>
+                    </div>
+                </div>
+                
+                <!-- Botão de Checkout -->
+                <button id="checkout-button" onclick="showCheckout()" disabled class="mt-4 w-full py-3 px-4 bg-lime-600 hover:bg-lime-700 text-white font-semibold rounded-lg shadow-lg transition duration-300 ease-in-out disabled:opacity-50 disabled:cursor-not-allowed">
+                    Finalizar Compra
+                </button>
+            </section>
+        </main>
+
+        <!-- Seção de Checkout (Inicialmente oculta) -->
+        <section id="checkout-section" class="container-card p-6 rounded-xl border border-gray-700 mt-6 hidden">
+            <h2 class="text-2xl font-semibold text-white mb-4 flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2 text-yellow-500" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2h2.219l1.455 3.638A2 2 0 0010 16.5h.5a2 2 0 001.996-2.146l1.397-3.492H16a2 2 0 002-2V6a2 2 0 00-2-2H4zm3 4a1 1 0 11-2 0 1 1 0 012 0zm7-1a1 1 0 100 2 1 1 0 000-2z" clip-rule="evenodd" />
+                </svg>
+                3. Detalhes da Entrega e Pagamento
+            </h2>
+
+            <form id="checkout-form" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Informações de Endereço -->
+                <div class="space-y-4">
+                    <h3 class="text-xl font-medium text-gray-300 border-b border-gray-700 pb-2">Endereço de Envio</h3>
+                    <div>
+                        <label for="recipient-name" class="block text-sm font-medium text-gray-300">Nome do Receptor</label>
+                        <input type="text" id="recipient-name" required class="w-full bg-gray-800 text-white border border-gray-700 rounded-lg p-2 mt-1 focus:ring-cyan-500 focus:border-cyan-500">
+                    </div>
+                    <div>
+                        <label for="address-line1" class="block text-sm font-medium text-gray-300">Endereço (Rua, Número, Bairro)</label>
+                        <input type="text" id="address-line1" required class="w-full bg-gray-800 text-white border border-gray-700 rounded-lg p-2 mt-1 focus:ring-cyan-500 focus:border-cyan-500">
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label for="city" class="block text-sm font-medium text-gray-300">Cidade</label>
+                            <input type="text" id="city" required class="w-full bg-gray-800 text-white border border-gray-700 rounded-lg p-2 mt-1 focus:ring-cyan-500 focus:border-cyan-500">
+                        </div>
+                        <div>
+                            <label for="state" class="block text-sm font-medium text-gray-300">Estado</label>
+                            <input type="text" id="state" required class="w-full bg-gray-800 text-white border border-gray-700 rounded-lg p-2 mt-1 focus:ring-cyan-500 focus:border-cyan-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Informações de Pagamento e Resumo -->
+                <div class="space-y-4">
+                    <h3 class="text-xl font-medium text-gray-300 border-b border-gray-700 pb-2">Pagamento Simulado</h3>
+                    <div>
+                        <label for="payment-method" class="block text-sm font-medium text-gray-300">Método de Pagamento</label>
+                        <select id="payment-method" required class="w-full bg-gray-800 text-white border border-gray-700 rounded-lg p-2 mt-1 focus:ring-cyan-500 focus:border-cyan-500">
+                            <option value="cartao">Cartão de Crédito (Simulação)</option>
+                            <option value="boleto">Boleto Bancário (Simulação)</option>
+                            <option value="pix">PIX (Simulação)</option>
+                        </select>
+                    </div>
+
+                    <div id="checkout-summary" class="bg-gray-800 p-4 rounded-lg">
+                        <h4 class="text-lg font-medium text-cyan-400 mb-2">Resumo do Pedido</h4>
+                        <div class="flex justify-between text-gray-400">
+                            <span>Itens:</span>
+                            <span id="summary-items"></span>
+                        </div>
+                        <div class="flex justify-between font-bold text-xl text-white mt-2 border-t border-gray-700 pt-2">
+                            <span>Total Final:</span>
+                            <span id="summary-total">R$ 0,00</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-lg rounded-lg shadow-lg transition duration-300 ease-in-out transform hover:scale-[1.01] focus:ring-4 focus:ring-emerald-500 focus:ring-opacity-50">
+                        Confirmar Pedido (Simulação)
+                    </button>
+                </div>
+            </form>
+        </section>
+        
+        <!-- Modal de Mensagem (substitui alert()) -->
+        <div id="message-modal" class="fixed inset-0 bg-black bg-opacity-75 hidden items-center justify-center z-50 p-4" onclick="closeModal()">
+            <div class="bg-gray-800 p-6 rounded-xl max-w-sm w-full border border-gray-700" onclick="event.stopPropagation()">
+                <h3 id="modal-title" class="text-xl font-bold text-cyan-400 mb-3"></h3>
+                <p id="modal-message" class="text-gray-300 mb-4"></p>
+                <button onclick="closeModal()" class="w-full py-2 bg-cyan-600 hover:bg-cyan-700 text-white font-semibold rounded-lg">
+                    Entendido
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Scripts do Firebase e Lógica da Aplicação -->
+    <script type="module">
+        // Importações do Firebase
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Variáveis globais do Canvas
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        let app;
+        let db;
+        let auth;
+        let userId = null;
+        let cart = []; // Estado local do carrinho
+        const CART_DOC_ID = 'current_cart';
+
+        // Mapeamento de Peças e Problemas (Simulação de Estoque e Diagnóstico)
+        const products = [
+            { id: 'gpu', name: 'Placa de Vídeo RTX 4080 (Nova Geração)', cause: 'Problemas Gráficos/Sem Imagem', price: 6500.00, imgText: 'Placa Grafica' },
+            { id: 'ram', name: 'Módulo de Memória RAM DDR5 32GB (32GB x 1)', cause: 'Travamentos/Tela Azul', price: 850.00, imgText: 'Memoria RAM' },
+            { id: 'psu', name: 'Fonte de Alimentação 850W 80+ Gold', cause: 'Desligamentos Repentinos/Não Liga', price: 720.00, imgText: 'Fonte PC' },
+            { id: 'ssd', name: 'SSD NVMe 2TB Gen4', cause: 'Lentidão Extrema/Demora ao Boot', price: 600.00, imgText: 'SSD NVMe' },
+            { id: 'cpu', name: 'Processador Intel Core i9-14900K', cause: 'Alto Uso de CPU/Superaquecimento', price: 3500.00, imgText: 'Processador' }
+        ];
+
+        // Mapeamento de Problemas para IDs de Peças
+        const problemMap = {
+            'sem-imagem': 'gpu',
+            'desliga-sozinho': 'psu',
+            'travamento': 'ram',
+            'lentidao': 'ssd',
+            'superaquecimento': 'cpu'
+        };
+
+        // --- Funções Auxiliares de UI ---
+        function showModal(title, message) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = message;
+            document.getElementById('message-modal').classList.remove('hidden');
+            document.getElementById('message-modal').classList.add('flex');
+        }
+
+        window.closeModal = function() {
+            document.getElementById('message-modal').classList.add('hidden');
+            document.getElementById('message-modal').classList.remove('flex');
+        }
+
+        const formatCurrency = (value) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        
+        // --- Funções do Firestore (Persistência) ---
+
+        /**
+         * Retorna a referência do documento do carrinho.
+         */
+        const getCartDocRef = () => {
+            if (!db || !userId) return null;
+            // Caminho: /artifacts/{appId}/users/{userId}/pc_cart/{CART_DOC_ID}
+            return doc(db, 'artifacts', appId, 'users', userId, 'pc_cart', CART_DOC_ID);
+        };
+
+        /**
+         * Salva o estado atual do carrinho no Firestore.
+         */
+        async function saveCart(newCart) {
+            const docRef = getCartDocRef();
+            if (docRef) {
+                try {
+                    await setDoc(docRef, { items: newCart, updatedAt: new Date() });
+                    console.log("Carrinho salvo com sucesso no Firestore.");
+                } catch (error) {
+                    console.error("Erro ao salvar o carrinho:", error);
+                }
+            } else {
+                console.warn("Não foi possível salvar o carrinho: Firestore ou userId não configurado.");
+            }
+        }
+
+        /**
+         * Configura o listener em tempo real (onSnapshot) para o carrinho.
+         */
+        function setupCartListener() {
+            const docRef = getCartDocRef();
+            if (!docRef) return;
+
+            onSnapshot(docRef, (docSnap) => {
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    const newCart = data.items || [];
+                    
+                    // Só atualiza se o carrinho do Firestore for diferente do local
+                    if (JSON.stringify(cart) !== JSON.stringify(newCart)) {
+                        cart = newCart;
+                        renderCart();
+                        console.log("Carrinho atualizado do Firestore (onSnapshot).");
+                    }
+                } else {
+                    // O documento não existe, inicializa o carrinho
+                    console.log("Documento do carrinho não encontrado. Inicializando carrinho vazio.");
+                    cart = [];
+                    saveCart(cart); // Cria o documento inicial
+                    renderCart();
+                }
+            }, (error) => {
+                console.error("Erro ao ouvir o carrinho:", error);
+                showModal("Erro de Conexão", "Não foi possível carregar o carrinho em tempo real. Verifique sua conexão.");
+            });
+        }
+        
+        // --- Funções de Inicialização (Firebase) ---
+
+        async function initializeFirebase() {
+            if (Object.keys(firebaseConfig).length === 0) {
+                console.error("Firebase Configuração não encontrada. Firestore desabilitado.");
+                return;
+            }
+
+            try {
+                app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // Configuração da autenticação
+                await new Promise(resolve => {
+                    onAuthStateChanged(auth, async (user) => {
+                        if (user) {
+                            userId = user.uid;
+                            document.getElementById('user-info').textContent = `Usuário ID: ${userId}`;
+                        } else if (initialAuthToken) {
+                            await signInWithCustomToken(auth, initialAuthToken);
+                        } else {
+                            // Se não houver token, faz login anônimo
+                            const anonymousUser = await signInAnonymously(auth);
+                            userId = anonymousUser.user.uid;
+                            document.getElementById('user-info').textContent = `Usuário ID: ${userId} (Anônimo)`;
+                        }
+                        
+                        // Após a autenticação, configura o listener do carrinho
+                        if (userId) {
+                            setupCartListener();
+                        } else {
+                            // Se userId ainda for nulo, algo deu errado
+                            document.getElementById('user-info').textContent = 'Erro de autenticação. Usando carrinho local.';
+                        }
+                        resolve();
+                    });
+                });
+
+            } catch (error) {
+                console.error("Erro ao inicializar Firebase:", error);
+                showModal("Erro Fatal", "Não foi possível conectar ao sistema de persistência (Firebase).");
+            }
+        }
+        
+        // --- Funções de Diagnóstico ---
+
+        window.diagnosePC = function() {
+            const problemId = document.getElementById('problem-select').value;
+            const diagnosisDiv = document.getElementById('diagnosis-result');
+            const diagnosisContent = document.getElementById('diagnosis-content');
+            
+            diagnosisDiv.classList.remove('active'); // Garante que a animação de entrada funcione
+
+            if (!problemId) {
+                diagnosisContent.innerHTML = '<p class="text-red-400">Por favor, selecione um sintoma para realizar o diagnóstico.</p>';
+                diagnosisDiv.classList.add('active');
+                return;
+            }
+
+            const suggestedProductId = problemMap[problemId];
+            const suggestedProduct = products.find(p => p.id === suggestedProductId);
+
+            if (suggestedProduct) {
+                const itemInCart = cart.find(item => item.id === suggestedProduct.id);
+                const buttonText = itemInCart ? 'Atualizar Quantidade no Carrinho' : 'Adicionar ao Carrinho';
+
+                diagnosisContent.innerHTML = `
+                    <p class="mb-3 text-lg font-medium">Causa Provável: <span class="text-yellow-400">${suggestedProduct.cause}</span></p>
+                    <p>
+                        Nosso diagnóstico sugere que a falha pode estar relacionada ao componente.
+                        Recomendamos a substituição pela peça a seguir para garantir a máxima performance:
+                    </p>
+                    
+                    <div class="mt-4 p-4 bg-gray-900 rounded-lg flex flex-col sm:flex-row items-center justify-between border border-gray-700">
+                        <div class="flex items-center space-x-4">
+                            <!-- Placeholder de Imagem -->
+                            <div class="w-16 h-16 bg-cyan-800 rounded-lg flex items-center justify-center text-xs font-bold text-white text-center flex-shrink-0">
+                                ${suggestedProduct.imgText}
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-white">${suggestedProduct.name}</h4>
+                                <p class="text-xl text-lime-400 font-extrabold">${formatCurrency(suggestedProduct.price)}</p>
+                            </div>
+                        </div>
+                        <button onclick="addToCart('${suggestedProduct.id}')" class="mt-3 sm:mt-0 py-2 px-4 bg-lime-600 hover:bg-lime-700 text-white font-semibold rounded-lg transition duration-150 transform hover:scale-105">
+                            ${buttonText}
+                        </button>
+                    </div>
+                `;
+            } else {
+                diagnosisContent.innerHTML = '<p class="text-red-400">Diagnóstico indeterminado para este sintoma. Entre em contato com o suporte!</p>';
+            }
+
+            setTimeout(() => diagnosisDiv.classList.add('active'), 10);
+        };
+
+        // --- Funções do Carrinho ---
+        
+        window.addToCart = function(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const itemIndex = cart.findIndex(item => item.id === productId);
+
+            if (itemIndex > -1) {
+                // Se o item já existe, apenas incrementa a quantidade (sem limite)
+                cart[itemIndex].quantity += 1;
+                showModal("Carrinho Atualizado", `${product.name} adicionado novamente. Quantidade atual: ${cart[itemIndex].quantity}.`);
+            } else {
+                // Se o item não existe, adiciona com quantidade 1
+                cart.push({ ...product, quantity: 1 });
+                showModal("Item Adicionado", `${product.name} adicionado ao seu carrinho com sucesso!`);
+            }
+            
+            // Salva a alteração no Firestore
+            saveCart(cart);
+            // renderCart é chamado pelo listener do Firestore, mas chamo aqui para feedback instantâneo se o listener estiver lento
+            renderCart(); 
+        };
+
+        window.updateQuantity = function(productId, delta) {
+            const itemIndex = cart.findIndex(item => item.id === productId);
+            if (itemIndex > -1) {
+                const newQuantity = cart[itemIndex].quantity + delta;
+                
+                if (newQuantity <= 0) {
+                    // Remove item se a quantidade for 0 ou menos
+                    cart.splice(itemIndex, 1);
+                } else {
+                    // Atualiza a quantidade
+                    cart[itemIndex].quantity = newQuantity;
+                }
+                
+                saveCart(cart);
+                renderCart(); // Chamado para feedback instantâneo
+            }
+        };
+
+        window.renderCart = function() {
+            const cartItemsContainer = document.getElementById('cart-items');
+            const cartTotalElement = document.getElementById('cart-total');
+            const cartItemCountElement = document.getElementById('cart-item-count');
+            const checkoutButton = document.getElementById('checkout-button');
+            
+            let total = 0;
+            let totalItems = 0;
+            cartItemsContainer.innerHTML = '';
+
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = '<p class="text-gray-500 text-center py-4">O carrinho está vazio. Comece com um diagnóstico!</p>';
+                checkoutButton.disabled = true;
+                checkoutButton.textContent = 'Adicione itens para Finalizar';
+            } else {
+                cart.forEach(item => {
+                    const subtotal = item.price * item.quantity;
+                    total += subtotal;
+                    totalItems += item.quantity;
+
+                    const itemHtml = `
+                        <div class="flex items-center justify-between p-3 bg-gray-900 rounded-lg border border-gray-700">
+                            <div class="flex-grow min-w-0">
+                                <p class="text-sm font-semibold text-white truncate">${item.name}</p>
+                                <p class="text-xs text-gray-400">${formatCurrency(item.price)} cada</p>
+                            </div>
+                            <div class="flex items-center space-x-2 ml-4">
+                                <button onclick="updateQuantity('${item.id}', -1)" class="text-red-500 hover:text-red-400 p-1 rounded-full border border-red-500 hover:border-red-400 transition">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4" /></svg>
+                                </button>
+                                <span class="text-white font-medium w-6 text-center">${item.quantity}</span>
+                                <button onclick="updateQuantity('${item.id}', 1)" class="text-green-500 hover:text-green-400 p-1 rounded-full border border-green-500 hover:border-green-400 transition">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    cartItemsContainer.innerHTML += itemHtml;
+                });
+
+                checkoutButton.disabled = false;
+                checkoutButton.textContent = 'Finalizar Compra';
+            }
+
+            cartTotalElement.textContent = formatCurrency(total);
+            cartItemCountElement.textContent = totalItems;
+            
+            // Atualiza resumo do checkout
+            document.getElementById('summary-items').textContent = `${totalItems} itens`;
+            document.getElementById('summary-total').textContent = formatCurrency(total);
+        };
+        
+        // --- Funções de Checkout ---
+
+        window.showCheckout = function() {
+            document.getElementById('checkout-section').classList.remove('hidden');
+            window.scrollTo({ top: document.getElementById('checkout-section').offsetTop - 20, behavior: 'smooth' });
+        }
+
+        document.getElementById('checkout-form').addEventListener('submit', function(event) {
+            event.preventDefault();
+            
+            // Coleta dados de envio e pagamento
+            const recipientName = document.getElementById('recipient-name').value;
+            const addressLine1 = document.getElementById('address-line1').value;
+            const city = document.getElementById('city').value;
+            const state = document.getElementById('state').value;
+            const paymentMethod = document.getElementById('payment-method').value;
+            const totalFinal = document.getElementById('summary-total').textContent;
+
+            const orderDetails = {
+                recipientName,
+                address: `${addressLine1}, ${city} - ${state}`,
+                paymentMethod,
+                total: totalFinal,
+                items: cart.map(item => `${item.quantity}x ${item.name} (${formatCurrency(item.price)})`).join(', ')
+            };
+
+            // Simulação de processamento do pedido
+            console.log("Pedido Simulado Processado:", orderDetails);
+
+            showModal(
+                "Pedido Realizado com Sucesso!",
+                `Parabéns, ${recipientName}! Seu pedido no valor de ${totalFinal} foi simulado com sucesso. Ele será enviado para o endereço em ${city}, ${state}. Método de Pagamento: ${paymentMethod}.`
+            );
+
+            // Opcional: Esvaziar o carrinho após a compra simulada
+            cart = [];
+            saveCart(cart); // Persiste o carrinho vazio
+            renderCart();
+            
+            // Oculta a seção de checkout e reseta o formulário
+            document.getElementById('checkout-section').classList.add('hidden');
+            document.getElementById('checkout-form').reset();
+        });
+
+        // Inicializa o Firebase e a aplicação ao carregar a página
+        initializeFirebase();
+        
+    </script>
+</body>
+</html>
